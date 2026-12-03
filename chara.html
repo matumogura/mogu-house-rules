@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>キャラシチェック｜モグラの巣穴</title>
+<meta name="description" content="KP が決めたルールで、クトゥルフ神話TRPG（第6版）のキャラシを自動で確かめます。能力値・派生値・技能ポイント・推奨技能など。">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="chara.css">
+</head>
+<body>
+<div class="stickytop"><div class="hbar">
+  <div class="logo">キャラシ<b>チェック</b></div>
+  <div class="pillnav"><a class="pill y" href="chara-kp.html">KP の設定ページ</a><a class="pill" href="check.html">事前チェック</a></div>
+</div></div>
+<main>
+  <div class="phead">
+    <h1>キャラシを<span class="cc">確かめる</span></h1>
+    <p class="lead">KP の決まりで、キャラシの計算と決まりを自動で確かめます。直したら、もう一度読み込んでください。最後に「KP に提出」でリンクを送ります。</p>
+  </div>
+
+  <section class="card" id="ruleCard">
+    <span class="lab">KP の決まり</span>
+    <h2 id="ruleTitle">キャラシの決まり</h2>
+    <p class="note" id="ruleNone" hidden>KP から届いたリンクではないので、第6版の基本の計算（能力値・派生値・技能ポイント）だけを確かめます。</p>
+    <ul class="rules" id="ruleList"></ul>
+    <div class="kpmsg" id="kpMsg" hidden></div>
+  </section>
+
+  <section class="card">
+    <span class="lab">キャラシを入れる</span>
+    <label class="f" for="url">キャラクター保管所の URL</label>
+    <div class="urlrow"><input type="url" id="url" placeholder="https://charasheet.vampire-blood.net/…" autocomplete="off"><button class="btn" id="go">読み込む</button></div>
+    <details class="paste" id="pasteBox"><summary>いあきゃら・ココフォリアの駒を貼る</summary>
+      <p class="note">いあきゃらは「テキスト出力」の文を、ココフォリアは駒を右クリック →「コピー」したものを貼ってください。ココフォリアの駒は技能ポイントの内訳がないので、確かめられることが少なくなります。</p>
+      <textarea id="paste" rows="6" placeholder="ここに貼る"></textarea>
+      <div class="btnrow" style="margin-top:8px"><button class="btn ghost sm" id="pasteGo">貼ったものを読む</button></div>
+    </details>
+    <div class="err" id="err" hidden></div>
+  </section>
+
+  <section class="card" id="resCard" hidden>
+    <span class="lab">チェックの結果</span>
+    <div class="pc" id="pc"></div>
+    <div class="sum" id="sum"></div>
+    <div id="res"></div>
+  </section>
+
+  <section class="card" id="cfCard" hidden>
+    <span class="lab">確かめてください</span>
+    <p class="note">KP からのお願いです。確かめたらチェックを付けてください。</p>
+    <div id="cfs"></div>
+  </section>
+
+  <section class="card" id="subCard" hidden>
+    <span class="lab">KP に提出</span>
+    <label class="f" for="pl">PL の名前<small>KP にわかる名前で</small></label>
+    <input type="text" id="pl" placeholder="例：モグラ" autocomplete="off">
+    <label class="f" for="memo">KP へのひとこと<small>なくてもかまいません</small></label>
+    <textarea id="memo" rows="2" placeholder="例：〇〇の技能はオリジナルで足しました"></textarea>
+    <p class="note" id="subNote" style="margin-top:10px"></p>
+    <div class="btnrow" style="margin-top:10px"><button class="btn" id="copy">提出用のリンクをコピー</button></div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+<script src="chara-check.js"></script>
+<script>
+(function(){
+  var C=window.CHARA, $=function(id){ return document.getElementById(id); };
+  var esc=function(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
+  var toast=function(t){ var e=$("toast"); e.textContent=t; e.classList.add("on"); clearTimeout(e._t); e._t=setTimeout(function(){ e.classList.remove("on"); },2200); };
+  var RULE=C.ruleDecode(location.hash), HASRULE=!!RULE; if(!RULE) RULE=C.norm({});
+  var CUR=null;
+  var LS=function(k,v){ try{ if(v===undefined) return localStorage.getItem("chck."+k)||""; localStorage.setItem("chck."+k,v); }catch(e){ return ""; } };
+
+  /* 決まりを文にする（PL に見せる） */
+  function ruleText(r){ var L=[];
+    if(r.ag[0]||r.ag[1]) L.push("年齢は "+(r.ag[0]||"")+"〜"+(r.ag[1]||"")+" 歳");
+    if(r.eduAge) L.push("年齢は EDU+6 歳以上（第6版）");
+    if(r.sm==="dice") L.push("能力値はダイスで決める（STR・CON・POW・DEX・APP 3〜18、SIZ・INT 8〜18、EDU 6〜21）");
+    else if(r.sm==="point") L.push("能力値は基本値の合計を "+r.sp+" にする（ポイント振り分け）");
+    L.push(r.adj?"能力値は、合わせて +"+r.adj+" まで上げてよい":"能力値に上げる補正は付けない");
+    if(r.aa[0]) L.push(r.aa[0]+" 歳から "+(r.aa[1]||10)+" 歳ごとに、"+String(r.aa[3]).split(/[,、]/).join("・")+" を合わせて "+(r.aa[2]||1)+" 下げる");
+    L.push("派生値（HP・MP・SAN・アイデア・幸運・知識・DB）は能力値から計算する"+(r.dfix?"（補正なし）":""));
+    L.push("職業 P は "+r.of.replace(/\*/g,"×")+(r.oa?"＋"+r.oa:"")+"、興味 P は "+r.hf.replace(/\*/g,"×")+(r.ha?"＋"+r.ha:""));
+    if(r.on) L.push("職業技能は "+r.on+" 個まで");
+    if(r.cap) L.push("技能は "+r.cap+" まで"+(r.cx?"（"+r.cx+" はのぞく）":""));
+    if(!r.gr) L.push("成長の欄は使わない");
+    L.push(r.ot?"その他の欄は合わせて "+r.ot+" まで":"その他の欄は使わない");
+    if(r.cm) L.push("クトゥルフ神話にはポイントを振らない");
+    if(r.rec.length){ var need=r.rn||r.rec.length; L.push("推奨技能（"+(need<r.rec.length?need+" 個以上":"全部")+"）："+r.rec.map(function(q){ return String(q[0]).split(/[|｜]/).join("か")+(+q[1]?" "+q[1]+" 以上":""); }).join("、")); }
+    r.org.forEach(function(q){ if(q[0]) L.push("オリジナル技能「"+q[0]+"」（初期値 "+String(q[1]).replace(/\*/g,"×")+"）を足す"); });
+    if(r.job) L.push("職業："+r.job);
+    if(r.ban) L.push("持ち込めないもの："+r.ban);
+    return L; }
+  function paintRule(){ $("ruleTitle").textContent=RULE.t||"キャラシの決まり"; $("ruleNone").hidden=HASRULE;
+    $("ruleList").innerHTML=ruleText(RULE).map(function(t){ return "<li>"+esc(t)+"</li>"; }).join("");
+    $("kpMsg").hidden=!RULE.m; $("kpMsg").textContent=RULE.m||"";
+    $("cfCard").hidden=!RULE.cf.length; $("cfs").innerHTML=RULE.cf.map(function(t,i){ return '<label class="cf"><input type="checkbox" data-cf="'+i+'"><span>'+esc(t)+'</span></label>'; }).join(""); }
+
+  var ICON={ok:"✓",warn:"!",ng:"✕",info:"i"}, LAB={ok:"OK",warn:"確かめて",ng:"直して",info:"わからない"};
+  function paint(){ if(!CUR) return; var R=C.check(CUR, RULE), n=C.count(R);
+    $("resCard").hidden=false; $("subCard").hidden=false;
+    $("pc").innerHTML="<b>"+esc(CUR.name||"（名前なし）")+"</b><span>"+esc([CUR.job, CUR.age!=null?CUR.age+" 歳":"", CUR.src].filter(Boolean).join("・"))+"</span>";
+    $("sum").innerHTML=["ng","warn","ok","info"].filter(function(k){ return n[k]; }).map(function(k){ return '<span class="chip '+k+'">'+ICON[k]+" "+LAB[k]+" "+n[k]+"</span>"; }).join("");
+    $("res").innerHTML=Object.keys(C.G).map(function(g){ var L=R.filter(function(x){ return x.g===g; }); if(!L.length) return "";
+      L.sort(function(a,b){ return ["ng","warn","info","ok"].indexOf(a.lv)-["ng","warn","info","ok"].indexOf(b.lv); });
+      return '<div class="grp"><h3>'+C.G[g]+'</h3>'+L.map(function(x){ return '<div class="it '+x.lv+'"><span class="ic">'+ICON[x.lv]+'</span><b>'+esc(x.t)+'</b>'+(x.d?'<p>'+esc(x.d)+'</p>':'')+'</div>'; }).join("")+'</div>'; }).join("");
+    $("subNote").textContent=n.ng?"直してほしいところが "+n.ng+" つあります。直せないところは、ひとことに理由を書いて提出してください。":"提出すると、KP の画面で同じ決まりで確かめ直されます。"; }
+
+  function take(c){ $("err").hidden=true; if(!c){ fail("読めませんでした。キャラクター保管所の URL か、いあきゃらのテキスト・ココフォリアの駒を入れてください。"); return; } CUR=c; paint(); $("resCard").scrollIntoView({behavior:"smooth", block:"start"}); }
+  function fail(m){ $("err").hidden=false; $("err").textContent=m; }
+  $("go").addEventListener("click", function(){ var u=$("url").value.trim(); if(!u){ $("url").focus(); return; }
+    if(!C.hokanId(u)){ var p=C.parse(u); if(p) return take(p); return fail("キャラクター保管所の URL ではないようです。いあきゃら・ココフォリアは下の「貼る」に入れてください。"); }
+    $("go").disabled=true; $("go").textContent="読み込み中…"; LS("url", u);
+    C.loadHokan(u).then(take, function(e){ fail(e.message+"。ページの右上の「JSON」から出した文を、下の「貼る」に入れても読めます。"); }).then(function(){ $("go").disabled=false; $("go").textContent="読み込む"; }); });
+  $("url").addEventListener("keydown", function(e){ if(e.key==="Enter" && !e.isComposing){ e.preventDefault(); $("go").click(); } });
+  $("pasteGo").addEventListener("click", function(){ take(C.parse($("paste").value)); });
+  $("copy").addEventListener("click", function(){ if(!CUR) return; var pl=$("pl").value.trim(); if(!pl){ $("pl").focus(); toast("PL の名前を入れてください"); return; } LS("pl", pl);
+    var cf=[].map.call(document.querySelectorAll("[data-cf]"), function(i){ return i.checked?1:0; });
+    var link=location.href.replace(/[^\/]*$/, "")+"chara-kp.html#r="+C.subEncode(CUR, {pl:pl, m:$("memo").value.trim(), cf:cf, t:RULE.t||""});
+    var txt="キャラシチェックの提出です（"+pl+"・"+(CUR.name||"")+"）\n"+link;
+    var done=function(){ toast("提出用のリンクをコピーしました。KP に送ってください"); };
+    if(navigator.clipboard) navigator.clipboard.writeText(txt).then(done, function(){ prompt("コピーして KP に送ってください", txt); }); else prompt("コピーして KP に送ってください", txt); });
+  $("pl").value=LS("pl"); $("url").value=LS("url");
+  paintRule();
+})();
+</script>
+</body>
+</html>

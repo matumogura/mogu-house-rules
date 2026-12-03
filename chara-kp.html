@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>キャラシチェック（KP）｜モグラの巣穴</title>
+<meta name="description" content="キャラシの提出ルールを決めて PL にリンクを渡し、届いたキャラシのチェック結果をまとめて見ます（クトゥルフ神話TRPG 第6版）。">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="chara.css">
+</head>
+<body>
+<div class="stickytop"><div class="hbar">
+  <div class="logo">キャラシ<b>チェック</b> KP</div>
+  <div class="pillnav"><a class="pill" href="chara.html">PL のページ</a><a class="pill" href="check-kp.html">事前チェック</a></div>
+</div></div>
+<main>
+  <div class="phead">
+    <h1>キャラシの<span class="cc">決まり</span>を渡す</h1>
+    <p class="lead">決まりを選んで、下の「PL に渡すリンク」を送ります。PL がキャラシを入れると、計算と決まりを自動で確かめます。PL から届いた「提出」のリンクは、いちばん下でまとめて見られます。</p>
+  </div>
+
+  <section class="card" id="ruleForm">
+    <span class="lab">決まり（クトゥルフ神話TRPG 第6版）</span>
+    <label class="f" for="r_t">卓・シナリオの名前</label><input type="text" id="r_t" data-k="t" placeholder="例：〇〇（シナリオ名）">
+    <label class="f" for="r_m">PL へのひとこと</label><textarea id="r_m" data-k="m" rows="2" placeholder="例：〇日までに提出してください"></textarea>
+
+    <div class="fgrp"><h3>年齢・能力値</h3>
+      <div class="cols">
+        <div><label class="f">年齢の下限<small>0 はなし</small></label><input type="number" min="0" data-k="ag.0"></div>
+        <div><label class="f">年齢の上限<small>0 はなし</small></label><input type="number" min="0" data-k="ag.1"></div>
+        <div><label class="f">能力値の決め方</label><select data-k="sm"><option value="dice">ダイスで決める（範囲を確かめる）</option><option value="point">ポイントを振り分ける（合計）</option><option value="free">確かめない</option></select></div>
+        <div><label class="f">振り分けの合計<small>ポイントのとき</small></label><input type="number" min="0" data-k="sp"></div>
+        <div><label class="f">上げてよい補正の合計<small>0 は上げない</small></label><input type="number" min="0" data-k="adj"></div>
+      </div>
+      <label class="ck"><input type="checkbox" data-k="eduAge">年齢は EDU+6 歳以上（第6版の決まり）</label>
+      <label class="ck"><input type="checkbox" data-k="down">能力値を下げる補正はよい</label>
+      <div class="cols">
+        <div><label class="f">年齢による減少：何歳から<small>0 はなし</small></label><input type="number" min="0" data-k="aa.0"></div>
+        <div><label class="f">何歳ごとに</label><input type="number" min="1" data-k="aa.1"></div>
+        <div><label class="f">いくつ下げる</label><input type="number" min="1" data-k="aa.2"></div>
+        <div><label class="f">どの能力値の合計で</label><input type="text" data-k="aa.3" placeholder="STR,CON,DEX,APP"></div>
+      </div>
+      <label class="ck"><input type="checkbox" data-k="dfix">派生値（HP・MP・SAN・アイデア・幸運・知識）に補正を付けない</label>
+    </div>
+
+    <div class="fgrp"><h3>技能ポイント</h3>
+      <div class="cols">
+        <div><label class="f">職業 P の式</label><input type="text" data-k="of" placeholder="EDU*20"></div>
+        <div><label class="f">職業 P の追加<small>ボーナス</small></label><input type="number" min="0" data-k="oa"></div>
+        <div><label class="f">興味 P の式</label><input type="text" data-k="hf" placeholder="INT*10"></div>
+        <div><label class="f">興味 P の追加<small>ボーナス</small></label><input type="number" min="0" data-k="ha"></div>
+        <div><label class="f">職業技能の数<small>0 はなし</small></label><input type="number" min="0" data-k="on"></div>
+        <div><label class="f">その他の欄の合計<small>0 は使わない</small></label><input type="number" min="0" data-k="ot"></div>
+      </div>
+      <p class="note">式は STR・CON・POW・DEX・APP・SIZ・INT・EDU と数、＋ − × ÷ で書けます（例：EDU*10+APP*10）。</p>
+      <label class="ck"><input type="checkbox" data-k="gr">成長の欄を使ってよい（継続の探索者）</label>
+      <label class="ck"><input type="checkbox" data-k="cm">クトゥルフ神話にポイントを振らない</label>
+    </div>
+
+    <div class="fgrp"><h3>技能値</h3>
+      <div class="cols">
+        <div><label class="f">技能の上限<small>0 はなし</small></label><input type="number" min="0" data-k="cap"></div>
+        <div><label class="f">上限を超えてよい技能<small>、で区切る</small></label><input type="text" data-k="cx" placeholder="例：母国語"></div>
+      </div>
+      <label class="f">推奨技能<small>｜で区切ると「どれか」（例：図書館｜目星）</small></label>
+      <div class="lst" id="recL"></div><button type="button" class="addl" data-add="rec">＋ 推奨技能を足す</button>
+      <div class="cols"><div><label class="f">いくつ以上あればよいか<small>0 は全部</small></label><input type="number" min="0" data-k="rn"></div></div>
+      <label class="f">オリジナル技能<small>名前と初期値の式（例：DEX*3）</small></label>
+      <div class="lst" id="orgL"></div><button type="button" class="addl" data-add="org">＋ オリジナル技能を足す</button>
+    </div>
+
+    <div class="fgrp"><h3>設定・所持品</h3>
+      <label class="f">えらべる職業<small>、で区切る。空はなし</small></label><input type="text" data-k="job" placeholder="例：探偵、警察官、医師">
+      <label class="f">持ち込めないもの<small>所持品・武器の名前に入っていたら知らせます</small></label><input type="text" data-k="ban" placeholder="例：拳銃、ショットガン">
+      <label class="f">PL に確かめてもらうこと<small>PL がチェックを付けます</small></label>
+      <div class="lst" id="cfL"></div><button type="button" class="addl" data-add="cf">＋ 確かめてもらうことを足す</button>
+    </div>
+    <div class="btnrow" style="margin-top:16px"><button type="button" class="btn ghost sm" id="reset">最初の決まりに戻す</button></div>
+  </section>
+
+  <section class="card">
+    <span class="lab">PL に渡すリンク</span>
+    <p class="note">このリンクを PL に送ってください。決まりを変えたら、リンクも送り直してください。</p>
+    <div class="linkbox"><input type="text" id="link" readonly><button class="btn sm" id="copyLink">コピー</button><a class="btn ghost sm" id="openLink" target="_blank" rel="noopener">開いてみる</a></div>
+  </section>
+
+  <section class="card">
+    <span class="lab">提出を見る</span>
+    <p class="note">PL から届いた「提出」のリンクを、ここに貼ってください（いくつでも。いっしょに貼っても分けます）。上の決まりで確かめ直して並べます。</p>
+    <textarea id="subIn" rows="3" placeholder="https://…/chara-kp.html#r=…"></textarea>
+    <div class="btnrow" style="margin-top:8px"><button class="btn sm" id="subGo">読む</button><button class="btn ghost sm" id="subClr">一覧を空にする</button></div>
+    <div class="subs" id="subs"></div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+<script src="chara-check.js"></script>
+<script>
+(function(){
+  var C=window.CHARA, $=function(id){ return document.getElementById(id); };
+  var esc=function(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
+  var toast=function(t){ var e=$("toast"); e.textContent=t; e.classList.add("on"); clearTimeout(e._t); e._t=setTimeout(function(){ e.classList.remove("on"); },2200); };
+  var LS=function(k,v){ try{ if(v===undefined) return localStorage.getItem("chkp."+k)||""; localStorage.setItem("chkp."+k,v); }catch(e){ return ""; } };
+  /* 決まり：リンクの #c= があればそれ、なければこの前の決まり */
+  var R=C.ruleDecode(location.hash) || (function(){ try{ return C.norm(JSON.parse(LS("rule")||"null")); }catch(e){ return C.norm({}); } })();
+  var SUBS=[]; try{ SUBS=JSON.parse(LS("subs")||"[]"); }catch(e){}
+
+  var get=function(k){ var p=k.split("."); return p.length>1 ? R[p[0]][+p[1]] : R[k]; };
+  var set=function(k,v){ var p=k.split("."); if(p.length>1) R[p[0]][+p[1]]=v; else R[k]=v; };
+  function fill(){ document.querySelectorAll("#ruleForm [data-k]").forEach(function(e){ var v=get(e.dataset.k); if(e.type==="checkbox") e.checked=!!v; else e.value=v==null?"":v; }); lists(); }
+  function lists(){
+    $("recL").innerHTML=R.rec.map(function(q,i){ return '<div class="lr"><input type="text" data-l="rec.'+i+'.0" value="'+esc(q[0])+'" placeholder="技能の名前"><input type="number" min="0" data-l="rec.'+i+'.1" value="'+esc(q[1])+'" placeholder="以上"><button type="button" class="x" data-rm="rec.'+i+'" aria-label="消す">×</button></div>'; }).join("");
+    $("orgL").innerHTML=R.org.map(function(q,i){ return '<div class="lr"><input type="text" data-l="org.'+i+'.0" value="'+esc(q[0])+'" placeholder="技能の名前"><input type="text" data-l="org.'+i+'.1" value="'+esc(q[1])+'" placeholder="DEX*3"><button type="button" class="x" data-rm="org.'+i+'" aria-label="消す">×</button></div>'; }).join("");
+    $("cfL").innerHTML=R.cf.map(function(t,i){ return '<div class="lr one"><input type="text" data-l="cf.'+i+'" value="'+esc(t)+'" placeholder="例：所持品は現代日本で手に入るもの"><button type="button" class="x" data-rm="cf.'+i+'" aria-label="消す">×</button></div>'; }).join(""); }
+  function link(){ var u=location.href.replace(/#.*$/,"").replace(/[^\/]*$/,"")+"chara.html#c="+C.ruleEncode(R); $("link").value=u; $("openLink").href=u; LS("rule", JSON.stringify(R)); paintSubs(); }
+  $("ruleForm").addEventListener("input", function(e){ var t=e.target;
+    if(t.dataset.k){ var v=t.type==="checkbox"?(t.checked?1:0):t.type==="number"?(+t.value||0):t.value; set(t.dataset.k, v); }
+    else if(t.dataset.l){ var p=t.dataset.l.split("."); if(p.length===3) R[p[0]][+p[1]][+p[2]]=p[2]==="1"&&p[0]==="rec"?(+t.value||0):t.value; else R[p[0]][+p[1]]=t.value; }
+    link(); });
+  $("ruleForm").addEventListener("change", function(e){ if(e.target.type==="checkbox") e.target.dispatchEvent(new Event("input",{bubbles:true})); });
+  $("ruleForm").addEventListener("click", function(e){ var a=e.target.closest("[data-add]"), x=e.target.closest("[data-rm]");
+    if(a){ var k=a.dataset.add; R[k].push(k==="rec"?["",0]:k==="org"?["",""]:""); lists(); link(); var L=$(k+"L").querySelectorAll("input"); if(L.length) L[L.length-(k==="cf"?1:2)].focus(); }
+    if(x){ var p=x.dataset.rm.split("."); R[p[0]].splice(+p[1],1); lists(); link(); } });
+  $("reset").addEventListener("click", function(){ if(!confirm("決まりを最初の形に戻しますか？")) return; R=C.norm({}); fill(); link(); });
+  $("copyLink").addEventListener("click", function(){ var t=$("link").value; (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){ toast("PL に渡すリンクをコピーしました"); }, function(){ $("link").select(); document.execCommand("copy"); toast("コピーしました"); }); });
+
+  /* ---- 提出 ---- */
+  var ICON={ok:"✓",warn:"!",ng:"✕",info:"i"}, LAB={ok:"OK",warn:"確かめて",ng:"直して",info:"わからない"};
+  function addSubs(text){ var n=0; String(text||"").split(/\s+/).forEach(function(w){ var m=w.match(/[#&?]r=([A-Za-z0-9_-]+)/); if(!m) return; var c=C.subDecode("#r="+m[1]); if(!c) return;
+      var key=(c.x.pl||"")+"|"+(c.name||""); SUBS=SUBS.filter(function(s){ var d=C.subDecode("#r="+s.r); return !d || ((d.x.pl||"")+"|"+(d.name||""))!==key; }); SUBS.push({r:m[1], at:Date.now()}); n++; });
+    LS("subs", JSON.stringify(SUBS)); paintSubs(); return n; }
+  function paintSubs(){ var box=$("subs"); if(!SUBS.length){ box.innerHTML='<div class="empty">まだ提出はありません</div>'; return; }
+    box.innerHTML=SUBS.map(function(s,i){ var c=C.subDecode("#r="+s.r); if(!c) return ""; var L=C.check(c, R), n=C.count(L);
+      L.sort(function(a,b){ return ["ng","warn","info","ok"].indexOf(a.lv)-["ng","warn","info","ok"].indexOf(b.lv); });
+      var cf=(c.x.cf||[]), cfTxt=R.cf.length?'<div class="grp"><h3>確かめてもらったこと</h3>'+R.cf.map(function(t,k){ var ok=cf[k]; return '<div class="it '+(ok?"ok":"warn")+'"><span class="ic">'+(ok?"✓":"!")+'</span><b>'+esc(t)+'</b>'+(ok?"":"<p>チェックが付いていません</p>")+'</div>'; }).join("")+'</div>':"";
+      return '<details class="sub"'+(n.ng?' open':'')+'><summary><b>'+esc(c.name||"（名前なし）")+'</b><span class="who">'+esc([c.x.pl, c.job, c.age!=null?c.age+" 歳":"", c.src].filter(Boolean).join("・"))+'</span><span class="sp"></span>'+
+        ["ng","warn","ok"].filter(function(k){ return n[k]; }).map(function(k){ return '<span class="chip '+k+'">'+ICON[k]+" "+n[k]+'</span>'; }).join("")+'<button type="button" class="rm" data-subrm="'+i+'">外す</button></summary>'+
+        (c.x.t && R.t && c.x.t!==R.t?'<div class="it warn"><span class="ic">!</span><b>別の決まり（「'+esc(c.x.t)+'」）で出した提出です</b><p>いまの決まりで確かめ直しています。</p></div>':"")+
+        (c.url?'<p class="note" style="margin-top:8px">キャラシ：<a href="'+esc(c.url)+'" target="_blank" rel="noopener">'+esc(c.url)+'</a></p>':"")+
+        (c.x.m?'<div class="kpmsg">'+esc(c.x.m)+'</div>':"")+
+        Object.keys(C.G).map(function(g){ var G2=L.filter(function(x){ return x.g===g; }); if(!G2.length) return ""; return '<div class="grp"><h3>'+C.G[g]+'</h3>'+G2.map(function(x){ return '<div class="it '+x.lv+'"><span class="ic">'+ICON[x.lv]+'</span><b>'+esc(x.t)+'</b>'+(x.d?'<p>'+esc(x.d)+'</p>':'')+'</div>'; }).join("")+'</div>'; }).join("")+cfTxt+'</details>'; }).join(""); }
+  $("subGo").addEventListener("click", function(){ var n=addSubs($("subIn").value); toast(n?n+" 件の提出を読みました":"提出のリンクが見つかりませんでした"); if(n) $("subIn").value=""; });
+  $("subClr").addEventListener("click", function(){ if(!SUBS.length || !confirm("提出の一覧を空にしますか？")) return; SUBS=[]; LS("subs","[]"); paintSubs(); });
+  $("subs").addEventListener("click", function(e){ var b=e.target.closest("[data-subrm]"); if(!b) return; e.preventDefault(); SUBS.splice(+b.dataset.subrm,1); LS("subs", JSON.stringify(SUBS)); paintSubs(); });
+  fill(); link();
+  /* 提出のリンクから開いたら、一覧に入れる */
+  if(/[#&]r=/.test(location.hash)){ var n=addSubs(location.hash); if(n) toast("提出を読みました"); history.replaceState(null, "", location.pathname); link(); }
+})();
+</script>
+</body>
+</html>
